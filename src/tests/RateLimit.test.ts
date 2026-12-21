@@ -199,6 +199,7 @@ Deno.test("RateLimitMiddleware - returns 429 response when configured", async ()
       .response;
     assertEquals(response.status, 429);
     assertEquals(response.problem?.title, "Too Many Requests");
+    assertEquals(await Array.fromAsync(response.textStream()), []);
     if (response.problem?.detail) {
       assertEquals(
         response.problem.detail.includes("Custom rate limit message"),
