@@ -862,6 +862,10 @@ export class FetchClient {
       type: "basic",
       json: () => new Promise((resolve) => resolve(problem)),
       text: () => new Promise((resolve) => resolve(JSON.stringify(problem))),
+      textStream: () =>
+        new ReadableStream<string>({
+          start: (controller) => controller.close(),
+        }),
       arrayBuffer: () => new Promise((resolve) => resolve(new ArrayBuffer(0))),
       // @ts-ignore: New in Deno 1.44
       bytes: () => new Promise((resolve) => resolve(new Uint8Array())),

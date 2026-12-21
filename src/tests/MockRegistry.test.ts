@@ -182,6 +182,7 @@ Deno.test("MockRegistry - timeout returns 408 response", async () => {
 
   assertEquals(response.status, 408);
   assertEquals(response.problem.title, "Request Timeout");
+  assertEquals(await Array.fromAsync(response.textStream()), []);
 });
 
 Deno.test("MockRegistry - timeout throws when using fetch directly", async () => {

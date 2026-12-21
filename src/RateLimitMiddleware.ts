@@ -152,6 +152,10 @@ export class RateLimitMiddleware {
           meta: { links: {} },
           json: () => Promise.resolve(problem),
           text: () => Promise.resolve(JSON.stringify(problem)),
+          textStream: () =>
+            new ReadableStream<string>({
+              start: (controller) => controller.close(),
+            }),
           arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
           // @ts-ignore: New in Deno 1.44
           bytes: () => Promise.resolve(new Uint8Array()),
