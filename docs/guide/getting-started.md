@@ -22,10 +22,29 @@ bun add @foundatiofx/fetchclient
 
 :::
 
-::: tip Coming from JSR?
-FetchClient is published to npm only. Deno projects that used
-`jsr:@foundatiofx/fetchclient` should switch to
-`npm:@foundatiofx/fetchclient`. The API is the same.
+::: warning Coming from JSR?
+FetchClient is no longer published to JSR. `1.3.4` is the last JSR release;
+newer versions are on npm only, with the same API. To switch a Deno project:
+
+```bash
+deno remove jsr:@foundatiofx/fetchclient
+deno add npm:@foundatiofx/fetchclient
+```
+
+Imports through the bare `@foundatiofx/fetchclient` name, including
+`@foundatiofx/fetchclient/mocks`, keep working once the import map points at
+npm. Replace any direct `jsr:` specifiers:
+
+```ts
+// Before
+import { FetchClient } from "jsr:@foundatiofx/fetchclient";
+import { MockRegistry } from "jsr:@foundatiofx/fetchclient/mocks";
+
+// After
+import { FetchClient } from "npm:@foundatiofx/fetchclient";
+import { MockRegistry } from "npm:@foundatiofx/fetchclient/mocks";
+```
+
 :::
 
 ## Quick Usage
