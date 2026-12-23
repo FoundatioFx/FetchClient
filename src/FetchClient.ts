@@ -779,7 +779,8 @@ export class FetchClient {
     const headers = new Headers();
     headers.set("Content-Type", "application/problem+json");
 
-    return {
+    // Deno 2.9 added Response.textStream(); TypeScript's DOM lib doesn't declare it yet.
+    const response: FetchClientResponse<T> & { textStream(): ReadableStream<string> } = {
       url,
       status: problem.status ?? 422,
       statusText: problem.title ?? getStatusText(problem.status ?? 422),
@@ -806,6 +807,7 @@ export class FetchClient {
         throw new Error("Not implemented");
       },
     };
+    return response;
   }
 
   private buildUrl(

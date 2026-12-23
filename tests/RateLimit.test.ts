@@ -180,7 +180,9 @@ test("RateLimitMiddleware - returns 429 response when configured", async () => {
     const response = (error as { response: FetchClientResponse<unknown> }).response;
     expect(response.status).toBe(429);
     expect(response.problem?.title).toBe("Too Many Requests");
-    expect(await Array.fromAsync(response.textStream())).toEqual([]);
+    // Deno 2.9 added Response.textStream(); TypeScript's DOM lib doesn't declare it yet.
+    const stream = (response as unknown as { textStream(): ReadableStream<string> }).textStream();
+    expect(await stream.getReader().read()).toEqual({ done: true, value: undefined });
     if (response.problem?.detail) {
       expect(response.problem.detail.includes("Custom rate limit message")).toBe(true);
     }
