@@ -11,15 +11,10 @@
     "preview": "vitepress preview"
   },
   "devDependencies": {
-    "@types/node": "^24.19.1",
-    "mermaid": "^11.16.0",
+    "@types/node": "^24.19.5",
+    "mermaid": "^11.17.2",
     "vitepress": "^2.0.0-alpha.21",
-    "vitepress-plugin-llms": "^1.13.4",
+    "vitepress-plugin-llms": "^1.15.0",
     "vitepress-plugin-mermaid": "^2.0.17"
-  },
-  "overrides": {
-    "vitepress-plugin-mermaid": {
-      "vitepress": "$vitepress"
-    }
   }
 }
