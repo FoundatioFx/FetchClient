@@ -83,6 +83,14 @@ jobs:
       - name: Show Package
         run: tar -xOzf "$RUNNER_TEMP/fetchclient.tgz" package/package.json
 
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: v2.x
+
+      - name: Smoke Test Package
+        run: node scripts/smoke-test.mjs "$RUNNER_TEMP/fetchclient.tgz"
+
       - name: Upload Package
         uses: actions/upload-artifact@v7
         with:
