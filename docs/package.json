@@ -1,23 +1,20 @@
 {
   "name": "@foundatiofx/fetchclient-docs",
-  "private": true,
   "version": "1.0.0",
-  "type": "module",
+  "private": true,
   "description": "FetchClient Documentation",
+  "type": "module",
   "scripts": {
-    "dev": "vitepress dev",
-    "build": "vitepress build",
+    "api": "vp run @foundatiofx/fetchclient-typedoc#build",
+    "dev": "vp run api && vitepress dev",
+    "build": "vp run api && vitepress build",
     "preview": "vitepress preview"
   },
   "devDependencies": {
-    "mermaid": "^11.16.0",
-    "vitepress": "^2.0.0-alpha.18",
-    "vitepress-plugin-llms": "^1.13.4",
+    "@types/node": "^24.19.5",
+    "mermaid": "^11.17.2",
+    "vitepress": "^2.0.0-alpha.21",
+    "vitepress-plugin-llms": "^1.15.0",
     "vitepress-plugin-mermaid": "^2.0.17"
-  },
-  "overrides": {
-    "vitepress-plugin-mermaid": {
-      "vitepress": "$vitepress"
-    }
   }
 }

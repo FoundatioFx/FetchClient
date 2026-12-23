@@ -1,0 +1,16 @@
+packages:
+  - docs
+  - docs/typedoc
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
+  # vitest and @vitest/* must match the Vitest bundled with vite-plus; `vp migrate` keeps them aligned.
+  "@vitest/coverage-v8": 5.1.2
+  vitest: 5.1.2
+overrides:
+  vite@*: "catalog:"
+  vitest@*: "catalog:"
+peerDependencyRules:
+  allowedVersions:
+    # vitepress-plugin-mermaid has not declared VitePress 2 support yet.
+    vitepress-plugin-mermaid>vitepress: ">=2.0.0-alpha.0"

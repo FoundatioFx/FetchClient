@@ -2,9 +2,50 @@
 
 ## Install
 
-```bash
+::: code-group
+
+```bash [npm]
 npm install @foundatiofx/fetchclient
 ```
+
+```bash [pnpm]
+pnpm add @foundatiofx/fetchclient
+```
+
+```bash [Deno]
+deno add npm:@foundatiofx/fetchclient
+```
+
+```bash [Bun]
+bun add @foundatiofx/fetchclient
+```
+
+:::
+
+::: warning Coming from JSR?
+FetchClient is no longer published to JSR. `1.3.4` is the last JSR release;
+newer versions are on npm only, with the same API. To switch a Deno project:
+
+```bash
+deno remove jsr:@foundatiofx/fetchclient
+deno add npm:@foundatiofx/fetchclient
+```
+
+Imports through the bare `@foundatiofx/fetchclient` name, including
+`@foundatiofx/fetchclient/mocks`, keep working once the import map points at
+npm. Replace any direct `jsr:` specifiers:
+
+```ts
+// Before
+import { FetchClient } from "jsr:@foundatiofx/fetchclient";
+import { MockRegistry } from "jsr:@foundatiofx/fetchclient/mocks";
+
+// After
+import { FetchClient } from "npm:@foundatiofx/fetchclient";
+import { MockRegistry } from "npm:@foundatiofx/fetchclient/mocks";
+```
+
+:::
 
 ## Quick Usage
 
@@ -106,12 +147,8 @@ setAccessTokenFunc(() => localStorage.getItem("token"));
 
 // Add middleware using fc.use() with built-in factories
 fc.use(fc.middleware.retry({ limit: 3 }));
-fc.use(
-  fc.middleware.perDomainRateLimit({ maxRequests: 100, windowSeconds: 60 }),
-);
-fc.use(
-  fc.middleware.circuitBreaker({ failureThreshold: 5, openDurationMs: 30000 }),
-);
+fc.use(fc.middleware.perDomainRateLimit({ maxRequests: 100, windowSeconds: 60 }));
+fc.use(fc.middleware.circuitBreaker({ failureThreshold: 5, openDurationMs: 30000 }));
 
 // Custom logging middleware
 fc.use(async (ctx, next) => {
