@@ -13,7 +13,7 @@ export default defineConfig({
     dts: {
       generator: "tsgo",
     },
-    exports: true,
+    exports: { legacy: true },
     publint: true,
     attw: {
       profile: "esm-only",
