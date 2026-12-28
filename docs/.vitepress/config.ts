@@ -1,8 +1,7 @@
 import { defineConfig } from "vitepress";
 import llmstxt from "vitepress-plugin-llms";
-import { withMermaid } from "vitepress-plugin-mermaid";
 
-export default withMermaid(defineConfig({
+export default defineConfig({
   title: "Foundatio FetchClient",
   description:
     "A tiny, typed wrapper around fetch with caching, middleware, rate limiting, and great DX.",
@@ -96,4 +95,4 @@ export default withMermaid(defineConfig({
       provider: "local",
     },
   },
-}));
+});
