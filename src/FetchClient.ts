@@ -881,17 +881,16 @@ export class FetchClient {
     url: string,
     options: RequestOptions | undefined,
   ): { builtUrl: string; absoluteUrl: string } {
+    const httpUrl = /^https?:\/\//i;
+    const baseUrl = this.options?.baseUrl;
     let builtUrl = url;
 
-    if (!builtUrl.startsWith("http") && this.options?.baseUrl) {
-      if (this.options.baseUrl.endsWith("/") || builtUrl.startsWith("/")) {
-        builtUrl = this.options.baseUrl + builtUrl;
-      } else {
-        builtUrl = this.options.baseUrl + "/" + builtUrl;
-      }
+    if (baseUrl && !httpUrl.test(url)) {
+      const prefix = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+      builtUrl = prefix + url.replace(/^\/+/, "");
     }
 
-    const isAbsoluteUrl = builtUrl.startsWith("http");
+    const isAbsoluteUrl = httpUrl.test(builtUrl);
 
     let parsed: URL | undefined = undefined;
     if (isAbsoluteUrl) {
