@@ -877,28 +877,30 @@ export class FetchClient {
     };
   }
 
+  private isAbsoluteHttpUrl(value: string): boolean {
+    return /^https?:\/\//i.test(value);
+  }
+
   private buildUrl(
     url: string,
     options: RequestOptions | undefined,
   ): { builtUrl: string; absoluteUrl: string } {
     let builtUrl = url;
 
-    if (!builtUrl.startsWith("http") && this.options?.baseUrl) {
-      if (this.options.baseUrl.endsWith("/") || builtUrl.startsWith("/")) {
-        builtUrl = this.options.baseUrl + builtUrl;
-      } else {
-        builtUrl = this.options.baseUrl + "/" + builtUrl;
-      }
+    if (!this.isAbsoluteHttpUrl(builtUrl) && this.options?.baseUrl) {
+      const normalizedBase = this.options.baseUrl.replace(/\/+$/, "");
+      const normalizedPath = builtUrl.replace(/^\/+/, "");
+      builtUrl = `${normalizedBase}/${normalizedPath}`;
     }
 
-    const isAbsoluteUrl = builtUrl.startsWith("http");
+    const isAbsoluteUrl = this.isAbsoluteHttpUrl(builtUrl);
 
     let parsed: URL | undefined = undefined;
     if (isAbsoluteUrl) {
       parsed = new URL(builtUrl);
     } else if (
       globalThis.location?.origin &&
-      globalThis.location?.origin.startsWith("http")
+      this.isAbsoluteHttpUrl(globalThis.location.origin)
     ) {
       if (builtUrl.startsWith("/")) {
         parsed = new URL(builtUrl, globalThis.location.origin);

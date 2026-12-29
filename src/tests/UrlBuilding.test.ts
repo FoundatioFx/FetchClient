@@ -216,3 +216,69 @@ Deno.test("array params are handled correctly", async () => {
   assert(requestedUrl.includes("ids="));
   assert(requestedUrl.includes("tags="));
 });
+
+Deno.test("trailing slash on baseUrl does not double slash with leading slash path", async () => {
+  const seen: string[] = [];
+  const client = new FetchClient({
+    baseUrl: "https://api.example.com/api/",
+    fetch: (input) => {
+      seen.push(input instanceof Request ? input.url : String(input));
+      return Promise.resolve(Response.json({}));
+    },
+  });
+
+  await client.getJSON("/users");
+  assertEquals(seen, ["https://api.example.com/api/users"]);
+});
+
+Deno.test("relative paths starting with http are not treated as absolute URLs", async () => {
+  const seen: string[] = [];
+  const fetchMock = (input: RequestInfo | URL) => {
+    seen.push(input instanceof Request ? input.url : String(input));
+    return Promise.resolve(Response.json({}));
+  };
+
+  const api = new FetchClient({
+    baseUrl: "https://api.example.com/api/",
+    fetch: fetchMock,
+  });
+  await api.getJSON("http-logs/1");
+  await api.getJSON("https-status");
+
+  const relativeClient = new FetchClient({ fetch: fetchMock });
+  await relativeClient.getJSON("http-logs/2");
+
+  assertEquals(seen, [
+    "https://api.example.com/api/http-logs/1",
+    "https://api.example.com/api/https-status",
+    "http://localhost/http-logs/2",
+  ]);
+});
+
+Deno.test("root baseUrl with leading slash path does not produce scheme-relative URL", async () => {
+  const seen: string[] = [];
+  const client = new FetchClient({
+    baseUrl: "/",
+    fetch: (input) => {
+      seen.push(input instanceof Request ? input.url : String(input));
+      return Promise.resolve(Response.json({}));
+    },
+  });
+
+  await client.getJSON("/api/users");
+  assertEquals(seen, ["http://localhost/api/users"]);
+});
+
+Deno.test("absolute URL scheme check is case-insensitive", async () => {
+  const seen: string[] = [];
+  const client = new FetchClient({
+    baseUrl: "https://api.example.com/api/",
+    fetch: (input) => {
+      seen.push(input instanceof Request ? input.url : String(input));
+      return Promise.resolve(Response.json({}));
+    },
+  });
+
+  await client.getJSON("HTTPS://other.example.com/data");
+  assertEquals(seen, ["https://other.example.com/data"]);
+});
