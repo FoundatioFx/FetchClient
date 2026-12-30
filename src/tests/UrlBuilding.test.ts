@@ -216,3 +216,44 @@ Deno.test("array params are handled correctly", async () => {
   assert(requestedUrl.includes("ids="));
   assert(requestedUrl.includes("tags="));
 });
+
+for (
+  const [baseUrl, path, expected] of [
+    [
+      "https://api.example.com/api/",
+      "/users",
+      "https://api.example.com/api/users",
+    ],
+    ["/", "/api/users", "http://localhost/api/users"],
+    [
+      "/api/",
+      "/files/a//b?next=/x/y",
+      "http://localhost/api/files/a//b?next=/x/y",
+    ],
+    [
+      "https://api.example.com/api/",
+      "http-logs/1",
+      "https://api.example.com/api/http-logs/1",
+    ],
+    ["", "http-logs/1", "http://localhost/http-logs/1"],
+    [
+      "https://api.example.com/api",
+      "HTTPS://other.example.com/data",
+      "https://other.example.com/data",
+    ],
+  ]
+) {
+  Deno.test(`resolves ${path} against baseUrl "${baseUrl}"`, async () => {
+    let requestedUrl = "";
+    const client = new FetchClient({
+      baseUrl,
+      fetch: (input) => {
+        requestedUrl = input instanceof Request ? input.url : String(input);
+        return Promise.resolve(Response.json({}));
+      },
+    });
+
+    await client.getJSON(path);
+    assertEquals(requestedUrl, expected);
+  });
+}
