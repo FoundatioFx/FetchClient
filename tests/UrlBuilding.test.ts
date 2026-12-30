@@ -217,43 +217,39 @@ test("array params are handled correctly", async () => {
   expect(requestedUrl).toContain("tags=");
 });
 
-for (
-  const [baseUrl, path, expected] of [
-    [
-      "https://api.example.com/api/",
-      "/users",
-      "https://api.example.com/api/users",
-    ],
-    ["/", "/api/users", "http://localhost/api/users"],
-    [
-      "/api/",
-      "/files/a//b?next=/x/y",
-      "http://localhost/api/files/a//b?next=/x/y",
-    ],
-    [
-      "https://api.example.com/api/",
-      "http-logs/1",
-      "https://api.example.com/api/http-logs/1",
-    ],
-    ["", "http-logs/1", "http://localhost/http-logs/1"],
-    [
-      "https://api.example.com/api",
-      "HTTPS://other.example.com/data",
-      "https://other.example.com/data",
-    ],
-  ]
-) {
-  Deno.test(`resolves ${path} against baseUrl "${baseUrl}"`, async () => {
-    let requestedUrl = "";
-    const client = new FetchClient({
-      baseUrl,
-      fetch: (input) => {
-        requestedUrl = input instanceof Request ? input.url : String(input);
-        return Promise.resolve(Response.json({}));
-      },
-    });
-
-    await client.getJSON(path);
-    assertEquals(requestedUrl, expected);
+test.each([
+  {
+    baseUrl: "https://api.example.com/api/",
+    path: "/users",
+    expected: "https://api.example.com/api/users",
+  },
+  { baseUrl: "/", path: "/api/users", expected: "http://localhost/api/users" },
+  {
+    baseUrl: "/api/",
+    path: "/files/a//b?next=/x/y",
+    expected: "http://localhost/api/files/a//b?next=/x/y",
+  },
+  {
+    baseUrl: "https://api.example.com/api/",
+    path: "http-logs/1",
+    expected: "https://api.example.com/api/http-logs/1",
+  },
+  { baseUrl: "", path: "http-logs/1", expected: "http://localhost/http-logs/1" },
+  {
+    baseUrl: "https://api.example.com/api",
+    path: "HTTPS://other.example.com/data",
+    expected: "https://other.example.com/data",
+  },
+])('resolves $path against baseUrl "$baseUrl"', async ({ baseUrl, path, expected }) => {
+  let requestedUrl = "";
+  const client = new FetchClient({
+    baseUrl,
+    fetch: (input) => {
+      requestedUrl = input instanceof Request ? input.url : String(input);
+      return Promise.resolve(Response.json({}));
+    },
   });
-}
+
+  await client.getJSON(path);
+  expect(requestedUrl).toBe(expected);
+});
