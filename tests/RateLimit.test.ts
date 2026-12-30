@@ -471,7 +471,7 @@ test("parseRateLimitHeader - handles missing parameters", () => {
 test("parseRateLimitHeader - handles invalid format", () => {
   const result = parseRateLimitHeader("invalid-format");
 
-  expect(result).toEqual({});
+  expect(result).toStrictEqual({});
 });
 
 test("parseRateLimitPolicyHeader - parses correct header format", () => {
@@ -496,5 +496,5 @@ test("parseRateLimitPolicyHeader - handles missing parameters", () => {
 test("parseRateLimitPolicyHeader - handles invalid format", () => {
   const result = parseRateLimitPolicyHeader("invalid-format");
 
-  expect(result).toEqual({});
+  expect(result).toStrictEqual({});
 });
